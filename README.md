@@ -11,7 +11,7 @@ It is intended for teams reviewing a move to ES-module workers. It does **not** 
 The package is not published to the npm registry yet. Install the tagged GitHub release directly:
 
 ```sh
-npm install --save-dev github:Sjehd/vite-worker-migration-check#v0.2.2
+npm install --save-dev github:Sjehd/vite-worker-migration-check#v0.4.0
 ```
 
 Then run:
@@ -38,9 +38,10 @@ Use the composite action in a workflow after checking out your repository. Pin t
 
 ```yaml
 - uses: actions/checkout@v4
-- uses: Sjehd/vite-worker-migration-check@v0.2.2
+- uses: Sjehd/vite-worker-migration-check@v0.4.0
   with:
-    version: v0.2.2
+    version: v0.4.0
+    # include-default: true # optional informational check for Vite's implicit IIFE default
     # config: ./config/vite.config.ts # optional custom path
 ```
 
