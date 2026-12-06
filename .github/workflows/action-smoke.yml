@@ -5,14 +5,39 @@ on:
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   smoke:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Create a clean Vite config fixture
+      - name: Create representative Vite config fixtures
         run: |
-          printf "%s\n" "export default { worker: { format: 'es' } }" > vite.config.js
-      - uses: ./
+          mkdir -p fixtures
+          printf "%s\n" "export default { worker: { format: 'es' } }" > fixtures/vite-es.config.js
+          printf "%s\n" "export default { build: { sourcemap: true } }" > fixtures/vite-default.config.js
+          printf "%s\n" "export default { worker: { format: 'iife' } }" > fixtures/vite-iife.config.js
+      - name: Explicit ES format passes with default-aware mode
+        uses: ./
         with:
-          version: v0.2.2
+          version: v0.4.0
+          config: fixtures/vite-es.config.js
+          include-default: true
+      - name: Implicit Vite default is informational
+        uses: ./
+        with:
+          version: v0.4.0
+          config: fixtures/vite-default.config.js
+          include-default: true
+      - name: Explicit IIFE setting is rejected
+        id: explicit-iife
+        continue-on-error: true
+        uses: ./
+        with:
+          version: v0.4.0
+          config: fixtures/vite-iife.config.js
+      - name: Assert explicit IIFE produced a warning exit code
+        if: steps.explicit-iife.outcome != 'failure'
+        run: exit 1
