@@ -25,9 +25,12 @@ By default it checks standard Vite config filenames in the current directory. Pa
 ```sh
 npx vite-worker-migration-check ./config/vite.web.config.ts
 npx vite-worker-migration-check --json
+npx vite-worker-migration-check --include-default
 ```
 
-Exit codes: `0` no explicit IIFE selection found; `1` one or more found; `2` a config could not be read or parsed.
+Exit codes: `0` no warning findings (informational findings are allowed); `1` one or more explicit IIFE settings found; `2` a config could not be read or parsed.
+
+`--include-default` also reports an informational finding when a statically recognized config does not set `worker.format`. The current [Vite worker options documentation](https://vite.dev/config/worker-options#worker-format) lists `iife` as the default. This mode is opt-in because not every project uses workers; it does not prove that the application actually creates one.
 
 ## GitHub Actions
 
@@ -41,7 +44,7 @@ Use the composite action in a workflow after checking out your repository. Pin t
     # config: ./config/vite.config.ts # optional custom path
 ```
 
-The action installs the selected tagged release in the runner temporary directory and scans the checked-out workspace. It does not modify your project's package manifest or lockfile.
+The action installs the selected tagged release in the runner temporary directory and scans the checked-out workspace. It does not modify your project's package manifest or lockfile. Set `include-default: true` to report Vite's implicit IIFE default as an informational finding.
 
 ## Detection
 

@@ -120,3 +120,41 @@ export default defineConfig(() => {
 });`;
   assert.deepEqual(analyzeSource(source), []);
 });
+
+
+test("reports Vite's documented implicit IIFE default only when requested", () => {
+  const source = `export default {
+  build: { sourcemap: true },
+};`;
+  assert.deepEqual(analyzeSource(source), []);
+  const findings = analyzeSource(source, 'vite.config.ts', { includeDefault: true });
+  assert.equal(findings.length, 1);
+  assert.equal(findings[0].rule, 'implicit-default-iife-worker-format');
+  assert.equal(findings[0].severity, 'info');
+  assert.equal(findings[0].line, 1);
+});
+
+test("does not report implicit default when a worker format is explicitly set to es", () => {
+  const source = `export default { worker: { format: 'es' } };`;
+  assert.deepEqual(analyzeSource(source, 'vite.config.ts', { includeDefault: true }), []);
+});
+
+test("does not infer the default when worker.format is dynamic", () => {
+  const source = `export default { worker: { format: process.env.WORKER_FORMAT } };`;
+  assert.deepEqual(analyzeSource(source, 'vite.config.ts', { includeDefault: true }), []);
+});
+
+
+test("does not infer the implicit default from a spread-based worker config", () => {
+  const source = `const workerOptions = getWorkerOptions();
+export default { worker: { ...workerOptions } };`;
+  assert.deepEqual(analyzeSource(source, 'vite.config.ts', { includeDefault: true }), []);
+});
+
+test("does not report the implicit default when a direct assignment configures worker.format", () => {
+  const source = `export default {};
+config.worker.format = 'iife';`;
+  const findings = analyzeSource(source, 'vite.config.js', { includeDefault: true });
+  assert.equal(findings.length, 1);
+  assert.equal(findings[0].rule, 'explicit-iife-worker-format');
+});

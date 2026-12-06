@@ -1,11 +1,14 @@
 # Changelog
 
-## 0.3.0
+## 0.4.0
 
-- Restrict object-literal findings to recognizable exported Vite config objects, reducing false positives from unrelated nested objects.
-- Resolve simple top-level config constants exported as default.
-- Support `defineConfig` callbacks with block returns while ignoring returns inside nested helper functions.
-- Expand regression coverage to 23 tests.
+- Add opt-in `--include-default` reporting for Vite's documented implicit `worker.format: 'iife'` default.
+- Keep implicit-default findings informational so they do not fail CI; explicit IIFE selections remain warnings.
+- Avoid inferring the default when worker settings are dynamic, spread-based, or configured by direct assignment.
+- Expose the default-aware check through the reusable GitHub Action.
+- Reduce false positives by limiting object-literal checks to recognizable exported Vite config objects and supported `defineConfig` wrappers.
+- Resolve simple top-level config constants and ignore nested helper-function returns.
+- Expand regression coverage to 29 tests and add Node 26 to CI.
 
 ## 0.2.2
 

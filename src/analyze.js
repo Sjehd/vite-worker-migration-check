@@ -140,7 +140,7 @@ function getConfigExpressions(ast) {
   return { expressions, declarations };
 }
 
-export function analyzeSource(source, file = "vite.config") {
+export function analyzeSource(source, file = "vite.config", options = {}) {
   if (typeof source !== "string") throw new TypeError("source must be a string");
   const ast = parse(source, {
     sourceType: "unambiguous",
@@ -166,13 +166,30 @@ export function analyzeSource(source, file = "vite.config") {
   const configObjects = [];
   const { expressions, declarations } = getConfigExpressions(ast);
   for (const expression of expressions) collectConfigObjects(expression, configObjects, declarations);
+  let hasDirectFormatAssignment = false;
+  walk(ast, (node) => {
+    if (isWorkerFormatAssignment(node)) hasDirectFormatAssignment = true;
+  });
   for (const config of configObjects) {
-    for (const option of config.properties) {
-      if (option.type !== "ObjectProperty" || propertyName(option.key) !== "worker" || option.value?.type !== "ObjectExpression") continue;
-      for (const workerOption of option.value.properties) {
-        if (workerOption.type === "ObjectProperty" && propertyName(workerOption.key) === "format" && stringValue(workerOption.value) === "iife") {
-          addFinding(workerOption.value, "worker.format");
-        }
+    const workerOptions = config.properties.find((option) => option.type === "ObjectProperty" && propertyName(option.key) === "worker");
+    const workerObject = workerOptions?.value?.type === "ObjectExpression" ? workerOptions.value : undefined;
+    const formatOption = workerObject?.properties.find((option) => option.type === "ObjectProperty" && propertyName(option.key) === "format");
+    if (formatOption && stringValue(formatOption.value) === "iife") {
+      addFinding(formatOption.value, "worker.format");
+    } else if (options.includeDefault && !formatOption && !hasDirectFormatAssignment
+      && (!workerOptions || workerObject && !workerObject.properties.some((item) => item.type === "SpreadElement"))) {
+      const anchor = workerOptions || config;
+      const offset = anchor.start;
+      if (!seen.has(offset)) {
+        seen.add(offset);
+        findings.push({
+          rule: "implicit-default-iife-worker-format",
+          severity: "info",
+          file,
+          line: anchor.loc.start.line,
+          setting: "worker.format (Vite default)",
+          message: "No static worker.format is configured. Vite currently documents iife as the default; if this project uses workers, review whether es is appropriate for its browser and runtime support."
+        });
       }
     }
   }
