@@ -1,5 +1,5 @@
 name: Vite worker migration check
-description: Audit Vite config files for explicit IIFE worker output during ES-module worker migrations
+description: Audit Vite config files for explicit IIFE settings and Vite default worker output during ES-module worker migrations
 inputs:
   version:
     description: Tagged release of vite-worker-migration-check to run
@@ -23,17 +23,16 @@ runs:
       env:
         CHECK_VERSION: ${{ inputs.version }}
       run: |
-        install_dir="$RUNNER_TEMP/vite-worker-migration-check"
-        mkdir -p "$install_dir"
-        printf '{"private":true}\n' > "$install_dir/package.json"
-        npm install --prefix "$install_dir" --no-save --no-package-lock --ignore-scripts "github:Sjehd/vite-worker-migration-check#${CHECK_VERSION}"
+        source_dir="$RUNNER_TEMP/vite-worker-migration-check-source"
+        git clone --depth 1 --single-branch --branch "$CHECK_VERSION" https://github.com/Sjehd/vite-worker-migration-check.git "$source_dir"
+        npm ci --prefix "$source_dir" --ignore-scripts --no-audit --no-fund
     - name: Check Vite config
       shell: bash
       env:
         CONFIG_FILE: ${{ inputs.config }}
         INCLUDE_DEFAULT: ${{ inputs.include-default }}
       run: |
-        checker="$RUNNER_TEMP/vite-worker-migration-check/node_modules/.bin/vite-worker-migration-check"
+        checker="$RUNNER_TEMP/vite-worker-migration-check-source/bin/cli.js"
         args=()
         if [ "$INCLUDE_DEFAULT" = "true" ]; then
           args+=(--include-default)
@@ -41,4 +40,4 @@ runs:
         if [ -n "$CONFIG_FILE" ]; then
           args+=("$CONFIG_FILE")
         fi
-        "$checker" "${args[@]}"
+        node "$checker" "${args[@]}"

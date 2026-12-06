@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.1
+
+- Make the composite action clone its pinned release tag and install from its lockfile, avoiding npm 12 Git-dependency policy failures.
+- Document the least-privilege `--allow-git=root` option for direct GitHub installs on npm 12.
+
 ## 0.4.0
 
 - Add opt-in `--include-default` reporting for Vite's documented implicit `worker.format: 'iife'` default.
