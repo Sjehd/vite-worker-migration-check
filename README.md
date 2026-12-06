@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/Sjehd/vite-worker-migration-check/actions/workflows/ci.yml/badge.svg)](https://github.com/Sjehd/vite-worker-migration-check/actions/workflows/ci.yml)
 
-A small CLI that parses Vite JavaScript and TypeScript config files and reports explicit `worker.format: 'iife'` selections.
+A small CLI that parses Vite JavaScript and TypeScript config files, reports explicit `worker.format: 'iife'` selections, and can optionally flag Vite's implicit default.
 
 It is intended for teams reviewing a move to ES-module workers. It does **not** claim that IIFE output is deprecated or safe to remove: Vite supports both `es` and `iife`, and compatibility depends on the project's supported browsers and deployment environment.
 
@@ -50,7 +50,7 @@ Exit codes: `0` no warning findings (informational findings are allowed); `1` on
 Use the composite action in a workflow after checking out your repository. Pin the version explicitly:
 
 ```yaml
-- uses: actions/checkout@v4
+- uses: actions/checkout@v7
 - uses: Sjehd/vite-worker-migration-check@v0.4.2
   with:
     version: v0.4.2
@@ -64,7 +64,6 @@ The action clones the selected tagged release into a unique runner temporary dir
 
 - `worker: { format: 'iife' }` in object-literal config options
 - quoted or computed literal keys such as `'worker'` and `['format']`
-- direct assignments such as `config.worker.format = 'iife'`
 - common `defineConfig(...)` calls, arrow/function callbacks, TypeScript `satisfies`, CommonJS exports, and top-level config constants exported by name
 - direct assignments such as `config.worker.format = 'iife'`
 
