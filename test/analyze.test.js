@@ -176,3 +176,34 @@ test("resolves a named config re-exported as the default export", () => {
 export { config as default };`;
   assert.equal(analyzeSource(source).length, 1);
 });
+
+
+test("uses the last duplicate worker.format property", () => {
+  const source = `export default { worker: { format: 'iife', format: 'es' } };`;
+  assert.deepEqual(analyzeSource(source), []);
+});
+
+test("does not report an IIFE value that a later worker spread can override", () => {
+  const source = `export default { worker: { format: 'iife', ...workerOverrides } };`;
+  assert.deepEqual(analyzeSource(source), []);
+});
+
+test("reports IIFE when an explicit format follows a worker spread", () => {
+  const source = `export default { worker: { ...workerDefaults, format: 'iife' } };`;
+  assert.equal(analyzeSource(source).length, 1);
+});
+
+test("uses the last duplicate worker object", () => {
+  const source = `export default { worker: { format: 'iife' }, worker: { format: 'es' } };`;
+  assert.deepEqual(analyzeSource(source), []);
+});
+
+test("does not report an IIFE worker object that a later root spread can replace", () => {
+  const source = `export default { worker: { format: 'iife' }, ...configOverrides };`;
+  assert.deepEqual(analyzeSource(source), []);
+});
+
+test("does not infer the implicit default when a root spread may provide worker options", () => {
+  const source = `export default { ...configOverrides };`;
+  assert.deepEqual(analyzeSource(source, 'vite.config.ts', { includeDefault: true }), []);
+});

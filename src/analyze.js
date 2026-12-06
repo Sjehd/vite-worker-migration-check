@@ -172,6 +172,19 @@ export function analyzeSource(source, file = "vite.config", options = {}) {
     });
   };
 
+  const addImplicitDefaultFinding = (anchor) => {
+    const offset = anchor.start;
+    if (seen.has(offset)) return;
+    seen.add(offset);
+    findings.push({
+      rule: "implicit-default-iife-worker-format",
+      severity: "info",
+      file,
+      line: anchor.loc.start.line,
+      setting: "worker.format (Vite default)",
+      message: "No static worker.format is configured. Vite currently documents iife as the default; if this project uses workers, review whether es is appropriate for its browser and runtime support."
+    });
+  };
   const configObjects = [];
   const { expressions, declarations } = getConfigExpressions(ast);
   for (const expression of expressions) collectConfigObjects(expression, configObjects, declarations);
@@ -180,33 +193,41 @@ export function analyzeSource(source, file = "vite.config", options = {}) {
     if (isWorkerFormatAssignment(node)) hasDirectFormatAssignment = true;
   });
   for (const config of configObjects) {
-    const workerOptions = config.properties.find((option) => option.type === "ObjectProperty" && propertyName(option.key) === "worker");
-    const workerObject = workerOptions?.value?.type === "ObjectExpression" ? workerOptions.value : undefined;
-    const formatOption = workerObject?.properties.find((option) => option.type === "ObjectProperty" && propertyName(option.key) === "format");
-    if (formatOption && stringValue(formatOption.value) === "iife") {
-      addFinding(formatOption.value, "worker.format");
-    } else if (options.includeDefault && !formatOption && !hasDirectFormatAssignment
-      && (!workerOptions || workerObject && !workerObject.properties.some((item) => item.type === "SpreadElement"))) {
-      const anchor = workerOptions || config;
-      const offset = anchor.start;
-      if (!seen.has(offset)) {
-        seen.add(offset);
-        findings.push({
-          rule: "implicit-default-iife-worker-format",
-          severity: "info",
-          file,
-          line: anchor.loc.start.line,
-          setting: "worker.format (Vite default)",
-          message: "No static worker.format is configured. Vite currently documents iife as the default; if this project uses workers, review whether es is appropriate for its browser and runtime support."
-        });
+    const workerEntries = config.properties
+      .map((option, index) => ({ option, index }))
+      .filter(({ option }) => option.type === "ObjectProperty" && propertyName(option.key) === "worker");
+    const lastWorkerEntry = workerEntries.at(-1);
+    const workerOptions = lastWorkerEntry?.option;
+    const workerValue = unwrap(workerOptions?.value);
+    const workerObject = workerValue?.type === "ObjectExpression" ? workerValue : undefined;
+    const rootSpreadAfterWorker = lastWorkerEntry
+      ? config.properties.slice(lastWorkerEntry.index + 1).some((item) => item.type === "SpreadElement")
+      : config.properties.some((item) => item.type === "SpreadElement");
+
+    if (workerObject && !rootSpreadAfterWorker) {
+      const formatEntries = workerObject.properties
+        .map((option, index) => ({ option, index }))
+        .filter(({ option }) => option.type === "ObjectProperty" && propertyName(option.key) === "format");
+      const lastFormatEntry = formatEntries.at(-1);
+      const formatOption = lastFormatEntry?.option;
+      const workerSpreadAfterFormat = lastFormatEntry
+        ? workerObject.properties.slice(lastFormatEntry.index + 1).some((item) => item.type === "SpreadElement")
+        : workerObject.properties.some((item) => item.type === "SpreadElement");
+
+      if (formatOption && !workerSpreadAfterFormat && stringValue(unwrap(formatOption.value)) === "iife") {
+        addFinding(formatOption.value, "worker.format");
+      } else if (options.includeDefault && !formatOption && !workerSpreadAfterFormat && !hasDirectFormatAssignment) {
+        addImplicitDefaultFinding(workerOptions);
       }
+    } else if (options.includeDefault && !workerOptions && !rootSpreadAfterWorker && !hasDirectFormatAssignment) {
+      addImplicitDefaultFinding(config);
     }
   }
 
   // Direct assignments remain supported; these are explicit writes rather than
   // similarly named nested object properties.
   walk(ast, (node) => {
-    if (isWorkerFormatAssignment(node) && stringValue(node.right) === "iife") addFinding(node.right, "worker.format");
+    if (isWorkerFormatAssignment(node) && stringValue(unwrap(node.right)) === "iife") addFinding(node.right, "worker.format");
   });
   return findings.sort((a, b) => a.line - b.line || a.setting.localeCompare(b.setting));
 }
