@@ -6,6 +6,7 @@
 - Give every composite-action invocation a unique temporary checkout so multiple uses in one workflow do not collide.
 - Upgrade GitHub Actions dependencies to v7 to avoid the deprecated Node 20 action runtime.
 - Document the least-privilege `--allow-git=root` option for direct GitHub installs on npm 12.
+- Update Babel parser to 7.29.17 while retaining Node 20 compatibility; major Babel 8 updates are intentionally deferred.
 
 ## 0.4.0
 
