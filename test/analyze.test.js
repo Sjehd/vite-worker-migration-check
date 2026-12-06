@@ -68,3 +68,55 @@ test("rejects non-string input", () => {
 test("surfaces syntax errors instead of silently returning incomplete results", () => {
   assert.throws(() => analyzeSource("export default { worker: {"), SyntaxError);
 });
+
+
+test("ignores unrelated nested worker objects outside the exported Vite config", () => {
+  const source = `const pluginOptions = { worker: { format: 'iife' } };
+export default { worker: { format: 'es' } };`;
+  assert.deepEqual(analyzeSource(source), []);
+});
+
+test("ignores nested worker-shaped objects inside unrelated Vite config sections", () => {
+  const source = `export default { server: { worker: { format: 'iife' } }, worker: { format: 'es' } };`;
+  assert.deepEqual(analyzeSource(source), []);
+});
+
+test("finds worker format inside defineConfig block callbacks", () => {
+  const source = `import { defineConfig } from 'vite';
+export default defineConfig(() => {
+  const unused = true;
+  return { worker: { format: 'iife' } };
+});`;
+  const findings = analyzeSource(source);
+  assert.equal(findings.length, 1);
+  assert.equal(findings[0].line, 4);
+});
+
+test("finds CommonJS default export config wrapped in defineConfig", () => {
+  const source = `const { defineConfig } = require('vite');
+module.exports = defineConfig({ worker: { format: 'iife' } });`;
+  assert.equal(analyzeSource(source, 'vite.config.cjs').length, 1);
+});
+
+
+test("resolves a top-level config constant exported as default", () => {
+  const source = `const config = defineConfig({ worker: { format: 'iife' } });
+export default config;`;
+  assert.equal(analyzeSource(source).length, 1);
+});
+
+test("resolves a plain config constant with TypeScript type annotation", () => {
+  const source = `const config: import('vite').UserConfig = { worker: { format: 'iife' } };
+export default config;`;
+  assert.equal(analyzeSource(source, 'vite.config.ts').length, 1);
+});
+
+
+test("does not mistake nested helper-function returns for the Vite config", () => {
+  const source = `import { defineConfig } from 'vite';
+export default defineConfig(() => {
+  function helper() { return { worker: { format: 'iife' } }; }
+  return { worker: { format: 'es' } };
+});`;
+  assert.deepEqual(analyzeSource(source), []);
+});

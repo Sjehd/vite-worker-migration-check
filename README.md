@@ -48,13 +48,14 @@ The action installs the selected tagged release in the runner temporary director
 - `worker: { format: 'iife' }` in object-literal config options
 - quoted or computed literal keys such as `'worker'` and `['format']`
 - direct assignments such as `config.worker.format = 'iife'`
-- common `defineConfig(...)`, callback, TypeScript `satisfies`, and CommonJS config shapes
+- common `defineConfig(...)` calls, arrow/function callbacks, TypeScript `satisfies`, CommonJS exports, and top-level config constants exported by name
+- direct assignments such as `config.worker.format = 'iife'`
 
 The checker uses the Babel parser for JavaScript/TypeScript syntax. It never imports, evaluates, or executes the config file. Parse errors are surfaced rather than silently producing incomplete results.
 
 ## Scope and limitations
 
-This is a conservative static check, not a complete semantic evaluator for Vite configuration. It does not resolve imported constants, environment-dependent branches, computed values, helper functions, or arbitrary plugin-generated config. It may report a matching `worker` object in a file that is not actually used by Vite; run it against Vite config files only.
+This is a conservative static check, not a complete semantic evaluator for Vite configuration. Object-literal checks are limited to recognizable exported Vite config objects and supported `defineConfig` wrappers; unrelated nested objects are ignored. It follows simple top-level local constants, but does not resolve imported constants, environment-dependent branches, arbitrary computed values, helper-function return values, or plugin-generated config. Direct `worker.format` assignments are reported as explicit writes. Run it against Vite config files only.
 
 A finding is a prompt for human review, not an automatic migration instruction. Check browser support policy and worker runtime requirements before changing the setting.
 

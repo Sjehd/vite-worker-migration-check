@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0
+
+- Restrict object-literal findings to recognizable exported Vite config objects, reducing false positives from unrelated nested objects.
+- Resolve simple top-level config constants exported as default.
+- Support `defineConfig` callbacks with block returns while ignoring returns inside nested helper functions.
+- Expand regression coverage to 23 tests.
+
 ## 0.2.2
 
 - Add a reusable composite GitHub Action for CI adoption.

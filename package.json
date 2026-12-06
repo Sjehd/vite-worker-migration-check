@@ -1,6 +1,6 @@
 {
   "name": "vite-worker-migration-check",
-  "version": "0.2.2",
+  "version": "0.3.0",
   "description": "AST-based static checks for explicit Vite classic-worker output settings.",
   "type": "module",
   "engines": {

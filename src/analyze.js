@@ -1,32 +1,28 @@
 import { parse } from "@babel/parser";
 
 const PARSER_PLUGINS = ["typescript", "jsx", "decorators-legacy", "importAttributes"];
+const CONFIG_WRAPPERS = new Set(["defineConfig"]);
 
 function propertyName(node) {
   if (!node) return undefined;
   if (!node.computed && node.type === "Identifier") return node.name;
   if (node.type === "StringLiteral" || node.type === "NumericLiteral") return String(node.value);
-  if (node.type === "TemplateLiteral" && node.expressions.length === 0) {
-    return node.quasis[0]?.value.cooked;
-  }
+  if (node.type === "TemplateLiteral" && node.expressions.length === 0) return node.quasis[0]?.value.cooked;
   return undefined;
 }
 
 function stringValue(node) {
   if (node?.type === "StringLiteral") return node.value;
-  if (node?.type === "TemplateLiteral" && node.expressions.length === 0) {
-    return node.quasis[0]?.value.cooked;
-  }
+  if (node?.type === "TemplateLiteral" && node.expressions.length === 0) return node.quasis[0]?.value.cooked;
   return undefined;
 }
 
-function isWorkerFormatAssignment(node) {
-  if (node.type !== "AssignmentExpression" || propertyName(node.left?.property) !== "format") {
-    return false;
+function unwrap(node) {
+  let current = node;
+  while (current && ["TSAsExpression", "TSSatisfiesExpression", "TSTypeAssertion", "TSNonNullExpression", "ParenthesizedExpression", "AwaitExpression"].includes(current.type)) {
+    current = current.expression;
   }
-  const object = node.left.object;
-  if (object?.type === "Identifier" && object.name === "worker") return true;
-  return object?.type === "MemberExpression" && propertyName(object.property) === "worker";
+  return current;
 }
 
 function walk(node, visit) {
@@ -37,14 +33,115 @@ function walk(node, visit) {
   }
   if (typeof node.type === "string") visit(node);
   for (const [key, value] of Object.entries(node)) {
-    if (key === "loc" || key === "start" || key === "end" || key === "extra" || key === "comments" || key === "tokens") continue;
+    if (["loc", "start", "end", "extra", "comments", "tokens"].includes(key)) continue;
     if (value && typeof value === "object") walk(value, visit);
   }
 }
 
+function isDefineConfigCall(node) {
+  const callee = node?.callee;
+  return callee?.type === "Identifier" && CONFIG_WRAPPERS.has(callee.name)
+    || callee?.type === "MemberExpression" && CONFIG_WRAPPERS.has(propertyName(callee.property));
+}
+
+function collectReturnedConfigExpressions(block, output, declarations, resolving) {
+  const visitStatements = (node, isRoot = false) => {
+    if (!node || typeof node !== "object") return;
+    if (Array.isArray(node)) {
+      for (const item of node) visitStatements(item);
+      return;
+    }
+    if (!isRoot && ["FunctionDeclaration", "FunctionExpression", "ArrowFunctionExpression"].includes(node.type)) return;
+    if (node.type === "ReturnStatement" && node.argument) {
+      collectConfigObjects(node.argument, output, declarations, resolving);
+      return;
+    }
+    for (const [key, value] of Object.entries(node)) {
+      if (["loc", "start", "end", "extra", "comments", "tokens"].includes(key)) continue;
+      if (value && typeof value === "object") visitStatements(value);
+    }
+  };
+  visitStatements(block, true);
+}
+
+function collectConfigObjects(expression, output, declarations = new Map(), resolving = new Set()) {
+  const node = unwrap(expression);
+  if (!node) return;
+  if (node.type === "Identifier" && declarations.has(node.name) && !resolving.has(node.name)) {
+    resolving.add(node.name);
+    collectConfigObjects(declarations.get(node.name), output, declarations, resolving);
+    resolving.delete(node.name);
+    return;
+  }
+  if (node.type === "ObjectExpression") {
+    output.push(node);
+    return;
+  }
+  if (node.type === "CallExpression" && isDefineConfigCall(node)) {
+    for (const argument of node.arguments) collectConfigObjects(argument, output, declarations, resolving);
+    return;
+  }
+  if (node.type === "ArrowFunctionExpression" || node.type === "FunctionExpression") {
+    if (node.body.type !== "BlockStatement") {
+      collectConfigObjects(node.body, output, declarations, resolving);
+    } else {
+      collectReturnedConfigExpressions(node.body, output, declarations, resolving);
+    }
+    return;
+  }
+  if (node.type === "ConditionalExpression") {
+    collectConfigObjects(node.consequent, output, declarations, resolving);
+    collectConfigObjects(node.alternate, output, declarations, resolving);
+    return;
+  }
+  if (node.type === "LogicalExpression") {
+    collectConfigObjects(node.left, output, declarations, resolving);
+    collectConfigObjects(node.right, output, declarations, resolving);
+    return;
+  }
+  if (node.type === "SequenceExpression" && node.expressions.length) {
+    collectConfigObjects(node.expressions.at(-1), output, declarations, resolving);
+  }
+}
+
+function isWorkerFormatAssignment(node) {
+  if (node.type !== "AssignmentExpression" || propertyName(node.left?.property) !== "format") return false;
+  const object = node.left.object;
+  if (object?.type === "Identifier" && object.name === "worker") return true;
+  return object?.type === "MemberExpression" && propertyName(object.property) === "worker";
+}
+
+function getConfigExpressions(ast) {
+  const expressions = [];
+  const declarations = new Map();
+  for (const statement of ast.program.body) {
+    if (statement.type === "VariableDeclaration") {
+      for (const declaration of statement.declarations) {
+        if (declaration.id.type === "Identifier" && declaration.init) declarations.set(declaration.id.name, declaration.init);
+      }
+    }
+  }
+  for (const statement of ast.program.body) {
+    if (statement.type === "ExportDefaultDeclaration") {
+      expressions.push(statement.declaration);
+      continue;
+    }
+    if (statement.type !== "ExpressionStatement" || statement.expression.type !== "AssignmentExpression") continue;
+    const assignment = statement.expression;
+    const left = assignment.left;
+    const isModuleExports = left?.type === "MemberExpression"
+      && left.object?.type === "Identifier" && left.object.name === "module"
+      && propertyName(left.property) === "exports";
+    const isExportsDefault = left?.type === "MemberExpression"
+      && left.object?.type === "Identifier" && left.object.name === "exports"
+      && propertyName(left.property) === "default";
+    if (isModuleExports || isExportsDefault) expressions.push(assignment.right);
+  }
+  return { expressions, declarations };
+}
+
 export function analyzeSource(source, file = "vite.config") {
   if (typeof source !== "string") throw new TypeError("source must be a string");
-
   const ast = parse(source, {
     sourceType: "unambiguous",
     sourceFilename: file,
@@ -53,11 +150,9 @@ export function analyzeSource(source, file = "vite.config") {
   });
   const findings = [];
   const seen = new Set();
-
   const addFinding = (node, setting) => {
-    const offset = node.start;
-    if (seen.has(offset)) return;
-    seen.add(offset);
+    if (seen.has(node.start)) return;
+    seen.add(node.start);
     findings.push({
       rule: "explicit-iife-worker-format",
       severity: "warning",
@@ -68,18 +163,24 @@ export function analyzeSource(source, file = "vite.config") {
     });
   };
 
-  walk(ast, (node) => {
-    if (node.type === "ObjectProperty" && propertyName(node.key) === "worker" && node.value?.type === "ObjectExpression") {
-      for (const option of node.value.properties) {
-        if (option.type === "ObjectProperty" && propertyName(option.key) === "format" && stringValue(option.value) === "iife") {
-          addFinding(option.value, "worker.format");
+  const configObjects = [];
+  const { expressions, declarations } = getConfigExpressions(ast);
+  for (const expression of expressions) collectConfigObjects(expression, configObjects, declarations);
+  for (const config of configObjects) {
+    for (const option of config.properties) {
+      if (option.type !== "ObjectProperty" || propertyName(option.key) !== "worker" || option.value?.type !== "ObjectExpression") continue;
+      for (const workerOption of option.value.properties) {
+        if (workerOption.type === "ObjectProperty" && propertyName(workerOption.key) === "format" && stringValue(workerOption.value) === "iife") {
+          addFinding(workerOption.value, "worker.format");
         }
       }
     }
-    if (isWorkerFormatAssignment(node) && stringValue(node.right) === "iife") {
-      addFinding(node.right, "worker.format");
-    }
-  });
+  }
 
+  // Direct assignments remain supported; these are explicit writes rather than
+  // similarly named nested object properties.
+  walk(ast, (node) => {
+    if (isWorkerFormatAssignment(node) && stringValue(node.right) === "iife") addFinding(node.right, "worker.format");
+  });
   return findings.sort((a, b) => a.line - b.line || a.setting.localeCompare(b.setting));
 }
