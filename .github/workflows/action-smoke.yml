@@ -22,13 +22,13 @@ jobs:
       - name: Explicit ES format passes with default-aware mode
         uses: ./
         with:
-          version: v0.4.0
+          version: v0.4.1
           config: fixtures/vite-es.config.js
           include-default: true
       - name: Implicit Vite default is informational
         uses: ./
         with:
-          version: v0.4.0
+          version: v0.4.1
           config: fixtures/vite-default.config.js
           include-default: true
       - name: Explicit IIFE setting is rejected
@@ -36,7 +36,7 @@ jobs:
         continue-on-error: true
         uses: ./
         with:
-          version: v0.4.0
+          version: v0.4.1
           config: fixtures/vite-iife.config.js
       - name: Assert explicit IIFE produced a warning exit code
         if: steps.explicit-iife.outcome != 'failure'
