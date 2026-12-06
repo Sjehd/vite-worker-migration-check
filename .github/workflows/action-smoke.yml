@@ -3,6 +3,7 @@ name: GitHub Action smoke test
 on:
   push:
   pull_request:
+  workflow_dispatch:
 
 jobs:
   smoke:
