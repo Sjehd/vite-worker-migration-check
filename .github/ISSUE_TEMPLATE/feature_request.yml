@@ -1,0 +1,32 @@
+name: Feature request
+description: Suggest a concrete Vite config pattern or migration workflow to support.
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem to solve
+      description: What real migration or CI problem do you need the checker to solve?
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: Minimal config or project example
+      description: Provide a minimal sanitized example when possible.
+      render: typescript
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Desired checker behavior
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+    validations:
+      required: false

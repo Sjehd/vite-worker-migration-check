@@ -6,12 +6,17 @@ import { analyzeSource } from "../src/analyze.js";
 const CONFIG_NAMES = ["vite.config.js", "vite.config.mjs", "vite.config.cjs", "vite.config.ts", "vite.config.mts", "vite.config.cts"];
 
 function usage() {
-  process.stdout.write("Usage: vite-worker-migration-check [--json] [--include-default] [config-file ...]\n" +
+  process.stdout.write("Usage: vite-worker-migration-check [--help] [--version] [--json] [--include-default] [config-file ...]\n" +
     "Parses Vite configs without executing them. --include-default also reports Vite's implicit IIFE default.\n");
 }
 
 async function main(args) {
   if (args.includes("--help") || args.includes("-h")) { usage(); return 0; }
+  if (args.includes("--version") || args.includes("-v")) {
+    const packageJson = JSON.parse(await readFile(new URL("../package.json", import.meta.url), "utf8"));
+    process.stdout.write(`${packageJson.version}\n`);
+    return 0;
+  }
   const json = args.includes("--json");
   const includeDefault = args.includes("--include-default");
   const paths = args.filter((arg) => arg !== "--json" && arg !== "--include-default");
@@ -37,6 +42,8 @@ async function main(args) {
       process.stdout.write(`${finding.file}:${finding.line}: ${finding.severity} ${finding.rule}: ${finding.message}\n`);
     }
     process.stdout.write(`\nFound ${allFindings.length} worker format finding(s) in ${scanned} config file(s).\n`);
+  } else if (scanned === 0 && paths.length === 0) {
+    process.stdout.write("No default Vite config files found in the current directory.\n");
   } else {
     process.stdout.write(`No worker format findings found in ${scanned} config file(s).\n`);
   }

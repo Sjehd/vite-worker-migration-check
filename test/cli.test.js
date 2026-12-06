@@ -29,7 +29,7 @@ test("CLI emits JSON findings and exit code 1", () => {
 test("CLI exits 0 when no default config exists", () => {
   const result = runCli({});
   assert.equal(result.status, 0);
-  assert.match(result.stdout, /No worker format findings/);
+  assert.match(result.stdout, /No default Vite config files found/);
 });
 
 test("CLI exits 2 for a missing explicit config path", () => {
@@ -57,4 +57,17 @@ test("CLI reports the implicit Vite default when --include-default is passed", (
   const result = runCli({ "vite.config.js": "export default { build: { sourcemap: true } }" }, ["--include-default"]);
   assert.equal(result.status, 0);
   assert.match(result.stdout, /implicit-default-iife-worker-format/);
+});
+
+
+test("CLI prints its package version with --version", () => {
+  const result = runCli({}, ["--version"]);
+  assert.equal(result.status, 0);
+  assert.match(result.stdout, /^0\.4\.1\n$/);
+});
+
+test("CLI accepts -v as a version alias", () => {
+  const result = runCli({}, ["-v"]);
+  assert.equal(result.status, 0);
+  assert.match(result.stdout, /^0\.4\.1\n$/);
 });

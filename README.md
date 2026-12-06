@@ -24,6 +24,7 @@ By default it checks standard Vite config filenames in the current directory. Pa
 
 ```sh
 npx vite-worker-migration-check ./config/vite.web.config.ts
+npx vite-worker-migration-check --version
 npx vite-worker-migration-check --json
 npx vite-worker-migration-check --include-default
 ```

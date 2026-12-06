@@ -7,6 +7,8 @@
 - Upgrade GitHub Actions dependencies to v7 to avoid the deprecated Node 20 action runtime.
 - Document the least-privilege `--allow-git=root` option for direct GitHub installs on npm 12.
 - Update Babel parser to 7.29.17 while retaining Node 20 compatibility; major Babel 8 updates are intentionally deferred.
+- Add `--version`/`-v` and a clear message when no default Vite config file is found.
+- Expand CLI regression coverage to 34 tests.
 
 ## 0.4.0
 

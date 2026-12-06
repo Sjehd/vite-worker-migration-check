@@ -1,0 +1,56 @@
+name: Bug report
+description: Report a reproducible incorrect finding, missed config pattern, or CLI failure.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: Please remove secrets, tokens, private paths, and customer data from all examples and logs.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happened?
+      description: Describe the observed behavior and why it is incorrect.
+    validations:
+      required: true
+  - type: input
+    id: vite-version
+    attributes:
+      label: Vite version
+      placeholder: 7.x
+    validations:
+      required: true
+  - type: input
+    id: node-version
+    attributes:
+      label: Node.js version
+      placeholder: v22.x
+    validations:
+      required: true
+  - type: textarea
+    id: config
+    attributes:
+      label: Minimal Vite config
+      description: Include only the smallest relevant config snippet.
+      render: typescript
+    validations:
+      required: true
+  - type: textarea
+    id: command-output
+    attributes:
+      label: Command and output
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: Additional context
+    validations:
+      required: false
