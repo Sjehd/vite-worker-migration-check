@@ -6,11 +6,13 @@ It is intended for teams reviewing a move to ES-module workers. It does **not** 
 
 ## Install
 
+The package is not published to the npm registry yet. Install the tagged GitHub release directly:
+
 ```sh
-npm install --save-dev vite-worker-migration-check
+npm install --save-dev github:Sjehd/vite-worker-migration-check#v0.2.1
 ```
 
-Run it with:
+Then run:
 
 ```sh
 npx vite-worker-migration-check
