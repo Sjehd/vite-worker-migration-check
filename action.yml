@@ -1,0 +1,36 @@
+name: Vite worker migration check
+description: Audit Vite config files for explicit IIFE worker output during ES-module worker migrations
+inputs:
+  version:
+    description: Tagged release of vite-worker-migration-check to run
+    required: true
+  config:
+    description: Optional path to a Vite config file, relative to the workspace
+    required: false
+    default: ""
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 22
+    - name: Install checker
+      shell: bash
+      env:
+        CHECK_VERSION: ${{ inputs.version }}
+      run: |
+        install_dir="$RUNNER_TEMP/vite-worker-migration-check"
+        mkdir -p "$install_dir"
+        npm install --prefix "$install_dir" --no-save --no-package-lock "github:Sjehd/vite-worker-migration-check#${CHECK_VERSION}"
+    - name: Check Vite config
+      shell: bash
+      working-directory: ${{ github.workspace }}
+      env:
+        CONFIG_FILE: ${{ inputs.config }}
+      run: |
+        checker="$RUNNER_TEMP/vite-worker-migration-check/node_modules/.bin/vite-worker-migration-check"
+        if [ -n "$CONFIG_FILE" ]; then
+          "$checker" "$CONFIG_FILE"
+        else
+          "$checker"
+        fi

@@ -1,9 +1,14 @@
 # Changelog
 
+## 0.2.2
+
+- Add a reusable composite GitHub Action for CI adoption.
+- Add an end-to-end smoke workflow for the action.
+
 ## 0.2.1
 
 - Correct installation instructions to use the tagged GitHub release while the npm package remains unpublished.
-- Add a changelog and align package metadata with the release.
+- Add a changelog, Dependabot configuration, security policy, and CI status badge.
 
 ## 0.2.0
 

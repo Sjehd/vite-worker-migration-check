@@ -11,7 +11,7 @@ It is intended for teams reviewing a move to ES-module workers. It does **not** 
 The package is not published to the npm registry yet. Install the tagged GitHub release directly:
 
 ```sh
-npm install --save-dev github:Sjehd/vite-worker-migration-check#v0.2.1
+npm install --save-dev github:Sjehd/vite-worker-migration-check#v0.2.2
 ```
 
 Then run:
@@ -28,6 +28,20 @@ npx vite-worker-migration-check --json
 ```
 
 Exit codes: `0` no explicit IIFE selection found; `1` one or more found; `2` a config could not be read or parsed.
+
+## GitHub Actions
+
+Use the composite action in a workflow after checking out your repository. Pin the version explicitly:
+
+```yaml
+- uses: actions/checkout@v4
+- uses: Sjehd/vite-worker-migration-check@v0.2.2
+  with:
+    version: v0.2.2
+    # config: ./config/vite.config.ts # optional custom path
+```
+
+The action installs the selected tagged release in the runner temporary directory and scans the checked-out workspace. It does not modify your project's package manifest or lockfile.
 
 ## Detection
 
