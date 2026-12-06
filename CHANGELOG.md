@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.2
+
+- Clarify that npm 12's `allow-git=root` must be saved in the consuming project's `.npmrc` for repeatable `npm ci` installs.
+- Align install and GitHub Action examples with v0.4.2.
+
 ## 0.4.1
 
 - Make the composite action clone its pinned release tag and install from its lockfile, avoiding npm 12 Git-dependency policy failures.

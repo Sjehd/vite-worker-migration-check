@@ -8,10 +8,16 @@ It is intended for teams reviewing a move to ES-module workers. It does **not** 
 
 ## Install
 
-The package is not published to the npm registry yet. Install the tagged GitHub release directly. npm 12 disables Git dependencies by default, so the command opts in only for Git dependencies declared by this project with `--allow-git=root` ([npm documentation](https://docs.npmjs.com/cli/using-npm/config#allow-git)):
+The package is not published to the npm registry yet. Install the tagged GitHub release directly. npm 12 disables Git dependencies by default. In the consuming project, create and commit a `.npmrc` file containing this least-privilege setting ([npm documentation](https://docs.npmjs.com/cli/using-npm/config#allow-git)): 
+
+```ini
+allow-git=root
+```
+
+Then install the tagged release:
 
 ```sh
-npm install --save-dev --allow-git=root github:Sjehd/vite-worker-migration-check#v0.4.1
+npm install --save-dev github:Sjehd/vite-worker-migration-check#v0.4.2
 ```
 
 Then run:
@@ -39,14 +45,14 @@ Use the composite action in a workflow after checking out your repository. Pin t
 
 ```yaml
 - uses: actions/checkout@v4
-- uses: Sjehd/vite-worker-migration-check@v0.4.1
+- uses: Sjehd/vite-worker-migration-check@v0.4.2
   with:
-    version: v0.4.1
+    version: v0.4.2
     # include-default: true # optional informational check for Vite's implicit IIFE default
     # config: ./config/vite.config.ts # optional custom path
 ```
 
-The action clones the selected tagged release into the runner temporary directory, installs its locked registry dependencies, and scans the checked-out workspace. It does not modify your project's package manifest or lockfile. Set `include-default: true` to report Vite's implicit IIFE default as an informational finding.
+The action clones the selected tagged release into a unique runner temporary directory, installs its locked registry dependencies, and scans the checked-out workspace. It does not modify your project's package manifest, lockfile, or npm Git-dependency policy. Set `include-default: true` to report Vite's implicit IIFE default as an informational finding.
 
 ## Detection
 

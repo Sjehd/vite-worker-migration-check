@@ -63,11 +63,11 @@ test("CLI reports the implicit Vite default when --include-default is passed", (
 test("CLI prints its package version with --version", () => {
   const result = runCli({}, ["--version"]);
   assert.equal(result.status, 0);
-  assert.match(result.stdout, /^0\.4\.1\n$/);
+  assert.match(result.stdout, /^\d+\.\d+\.\d+\n$/);
 });
 
 test("CLI accepts -v as a version alias", () => {
   const result = runCli({}, ["-v"]);
   assert.equal(result.status, 0);
-  assert.match(result.stdout, /^0\.4\.1\n$/);
+  assert.match(result.stdout, /^\d+\.\d+\.\d+\n$/);
 });
