@@ -4,6 +4,8 @@
 
 - Clarify that npm 12's `allow-git=root` must be saved in the consuming project's `.npmrc` for repeatable `npm ci` installs.
 - Align install and GitHub Action examples with v0.4.2.
+- Expand reusable action smoke coverage to Ubuntu, Windows, and macOS.
+- Document the independent upstream Vite context and the scope of the 188-config compatibility spot check.
 
 ## 0.4.1
 

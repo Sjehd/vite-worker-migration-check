@@ -6,6 +6,12 @@ A small CLI that parses Vite JavaScript and TypeScript config files and reports 
 
 It is intended for teams reviewing a move to ES-module workers. It does **not** claim that IIFE output is deprecated or safe to remove: Vite supports both `es` and `iife`, and compatibility depends on the project's supported browsers and deployment environment.
 
+## Project context
+
+This is an independent community utility, not an official Vite project and not endorsed by the Vite team. It was built alongside the upstream discussion about changing Vite's worker output default from IIFE to ES modules: [Vite PR #24331](https://github.com/vitejs/vite/pull/24331). The PR is separate from this tool; this repository does not imply that the proposed change has been accepted.
+
+The parser was also checked against 188 public Vite config files from Vite, Vitest, Vue, and SvelteKit. That one-time compatibility scan produced zero parser errors. It is a syntax-compatibility spot check, not proof of semantic correctness, adoption, or downstream dependence.
+
 ## Install
 
 The package is not published to the npm registry yet. Install the tagged GitHub release directly. npm 12 disables Git dependencies by default. In the consuming project, create and commit a `.npmrc` file containing this least-privilege setting ([npm documentation](https://docs.npmjs.com/cli/using-npm/config#allow-git)): 
