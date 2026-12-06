@@ -10,7 +10,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Create a clean Vite config fixture
-        run: printf "export default { worker: { format: 'es' } }\n" > vite.config.js
+        run: |
+          printf "%s\n" "export default { worker: { format: 'es' } }" > vite.config.js
       - uses: ./
         with:
           version: v0.2.1
