@@ -15,4 +15,4 @@ jobs:
           printf "%s\n" "export default { worker: { format: 'es' } }" > vite.config.js
       - uses: ./
         with:
-          version: v0.2.1
+          version: v0.2.2
