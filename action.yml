@@ -21,10 +21,10 @@ runs:
       run: |
         install_dir="$RUNNER_TEMP/vite-worker-migration-check"
         mkdir -p "$install_dir"
-        npm install --prefix "$install_dir" --no-save --no-package-lock "github:Sjehd/vite-worker-migration-check#${CHECK_VERSION}"
+        printf '{"private":true}\n' > "$install_dir/package.json"
+        npm install --prefix "$install_dir" --no-save --no-package-lock --ignore-scripts "github:Sjehd/vite-worker-migration-check#${CHECK_VERSION}"
     - name: Check Vite config
       shell: bash
-      working-directory: ${{ github.workspace }}
       env:
         CONFIG_FILE: ${{ inputs.config }}
       run: |
