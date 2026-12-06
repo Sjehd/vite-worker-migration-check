@@ -8,7 +8,7 @@
 - Expose the default-aware check through the reusable GitHub Action.
 - Reduce false positives by limiting object-literal checks to recognizable exported Vite config objects and supported `defineConfig` wrappers.
 - Resolve simple top-level config constants and ignore nested helper-function returns.
-- Expand regression coverage to 29 tests and add Node 26 to CI.
+- Expand regression coverage to 32 tests and add Node 26 to CI.
 
 ## 0.2.2
 

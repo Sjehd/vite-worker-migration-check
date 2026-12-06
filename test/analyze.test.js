@@ -158,3 +158,21 @@ config.worker.format = 'iife';`;
   assert.equal(findings.length, 1);
   assert.equal(findings[0].rule, 'explicit-iife-worker-format');
 });
+
+
+test("ignores worker.format writes on unrelated non-config objects", () => {
+  const source = `pluginOptions.worker.format = 'iife';`;
+  assert.deepEqual(analyzeSource(source), []);
+});
+
+test("detects computed worker property assignment on a named config object", () => {
+  const source = `viteConfig['worker'].format = 'iife';`;
+  assert.equal(analyzeSource(source).length, 1);
+});
+
+
+test("resolves a named config re-exported as the default export", () => {
+  const source = `const config = { worker: { format: 'iife' } };
+export { config as default };`;
+  assert.equal(analyzeSource(source).length, 1);
+});

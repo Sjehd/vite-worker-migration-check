@@ -108,7 +108,10 @@ function isWorkerFormatAssignment(node) {
   if (node.type !== "AssignmentExpression" || propertyName(node.left?.property) !== "format") return false;
   const object = node.left.object;
   if (object?.type === "Identifier" && object.name === "worker") return true;
-  return object?.type === "MemberExpression" && propertyName(object.property) === "worker";
+  if (object?.type !== "MemberExpression" || propertyName(object.property) !== "worker") return false;
+  let root = object.object;
+  while (root?.type === "MemberExpression") root = root.object;
+  return root?.type === "Identifier" && /config/i.test(root.name);
 }
 
 function getConfigExpressions(ast) {
@@ -124,6 +127,12 @@ function getConfigExpressions(ast) {
   for (const statement of ast.program.body) {
     if (statement.type === "ExportDefaultDeclaration") {
       expressions.push(statement.declaration);
+      continue;
+    }
+    if (statement.type === "ExportNamedDeclaration") {
+      for (const specifier of statement.specifiers) {
+        if (specifier.type === "ExportSpecifier" && propertyName(specifier.exported) === "default") expressions.push(specifier.local);
+      }
       continue;
     }
     if (statement.type !== "ExpressionStatement" || statement.expression.type !== "AssignmentExpression") continue;
