@@ -15,24 +15,28 @@ inputs:
 runs:
   using: composite
   steps:
-    - uses: actions/setup-node@v4
+    - uses: actions/setup-node@v7
       with:
         node-version: "22"
     - name: Install checker
+      id: install-checker
       shell: bash
       env:
         CHECK_VERSION: ${{ inputs.version }}
       run: |
-        source_dir="$RUNNER_TEMP/vite-worker-migration-check-source"
+        temp_dir="$(mktemp -d)"
+        source_dir="$temp_dir/source"
         git clone --depth 1 --single-branch --branch "$CHECK_VERSION" https://github.com/Sjehd/vite-worker-migration-check.git "$source_dir"
         npm ci --prefix "$source_dir" --ignore-scripts --no-audit --no-fund
+        echo "source_dir=$source_dir" >> "$GITHUB_OUTPUT"
     - name: Check Vite config
       shell: bash
       env:
+        SOURCE_DIR: ${{ steps.install-checker.outputs.source_dir }}
         CONFIG_FILE: ${{ inputs.config }}
         INCLUDE_DEFAULT: ${{ inputs.include-default }}
       run: |
-        checker="$RUNNER_TEMP/vite-worker-migration-check-source/bin/cli.js"
+        checker="$SOURCE_DIR/bin/cli.js"
         args=()
         if [ "$INCLUDE_DEFAULT" = "true" ]; then
           args+=(--include-default)

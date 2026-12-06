@@ -3,6 +3,8 @@
 ## 0.4.1
 
 - Make the composite action clone its pinned release tag and install from its lockfile, avoiding npm 12 Git-dependency policy failures.
+- Give every composite-action invocation a unique temporary checkout so multiple uses in one workflow do not collide.
+- Upgrade GitHub Actions dependencies to v7 to avoid the deprecated Node 20 action runtime.
 - Document the least-privilege `--allow-git=root` option for direct GitHub installs on npm 12.
 
 ## 0.4.0
