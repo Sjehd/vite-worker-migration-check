@@ -1,10 +1,14 @@
 {
   "name": "vite-worker-migration-check",
-  "version": "0.1.0",
-  "description": "Conservative static checks for legacy Vite worker.format settings.",
+  "version": "0.2.0",
+  "description": "AST-based static checks for explicit Vite classic-worker output settings.",
   "type": "module",
-  "engines": { "node": ">=20" },
-  "bin": { "vite-worker-migration-check": "./bin/cli.js" },
+  "engines": {
+    "node": ">=20"
+  },
+  "bin": {
+    "vite-worker-migration-check": "./bin/cli.js"
+  },
   "exports": {
     ".": "./src/analyze.js"
   },
@@ -12,6 +16,29 @@
     "test": "node --test",
     "check": "node --check src/analyze.js && node --check bin/cli.js"
   },
-  "keywords": ["vite", "web-workers", "migration", "build-tools"],
-  "license": "MIT"
+  "keywords": [
+    "vite",
+    "web-workers",
+    "migration",
+    "build-tools",
+    "static-analysis"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "@babel/parser": "7.28.6"
+  },
+  "files": [
+    "bin/",
+    "src/",
+    "README.md",
+    "LICENSE"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Sjehd/vite-worker-migration-check.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Sjehd/vite-worker-migration-check/issues"
+  },
+  "homepage": "https://github.com/Sjehd/vite-worker-migration-check#readme"
 }

@@ -1,8 +1,8 @@
 # vite-worker-migration-check
 
-A small, dependency-free CLI for finding explicit legacy `worker.format: 'iife'` settings in Vite configuration files.
+A small CLI that parses Vite JavaScript and TypeScript config files and reports explicit `worker.format: 'iife'` selections.
 
-Vite's worker output format is moving toward ES modules as the default. Some projects may still intentionally select IIFE output for compatibility reasons. This checker identifies literal IIFE settings so maintainers can review them during a Vite upgrade.
+It is intended for teams reviewing a move to ES-module workers. It does **not** claim that IIFE output is deprecated or safe to remove: Vite supports both `es` and `iife`, and compatibility depends on the project's supported browsers and deployment environment.
 
 ## Install
 
@@ -10,44 +10,44 @@ Vite's worker output format is moving toward ES modules as the default. Some pro
 npm install --save-dev vite-worker-migration-check
 ```
 
-## Run
+Run it with:
 
 ```sh
 npx vite-worker-migration-check
 ```
 
-Pass config paths explicitly:
+By default it checks standard Vite config filenames in the current directory. Pass explicit paths for custom names:
 
 ```sh
-npx vite-worker-migration-check vite.config.ts packages/example/vite.config.js
-```
-
-Machine-readable output:
-
-```sh
+npx vite-worker-migration-check ./config/vite.web.config.ts
 npx vite-worker-migration-check --json
 ```
 
-The command exits with:
-- `0` when no matching settings are found;
-- `1` when at least one explicit IIFE setting is found;
-- `2` when a supplied file cannot be read or an unexpected error occurs.
+Exit codes: `0` no explicit IIFE selection found; `1` one or more found; `2` a config could not be read or parsed.
+
+## Detection
+
+- `worker: { format: 'iife' }` in object-literal config options
+- quoted or computed literal keys such as `'worker'` and `['format']`
+- direct assignments such as `config.worker.format = 'iife'`
+- common `defineConfig(...)`, callback, TypeScript `satisfies`, and CommonJS config shapes
+
+The checker uses the Babel parser for JavaScript/TypeScript syntax. It never imports, evaluates, or executes the config file. Parse errors are surfaced rather than silently producing incomplete results.
 
 ## Scope and limitations
 
-This is a conservative static check. It does not execute configuration files, load plugins, resolve imported values, or attempt to understand arbitrary JavaScript/TypeScript expressions. It detects literal `worker: { format: 'iife' }` properties and direct `worker.format = 'iife'` assignments. Computed or dynamically generated configuration requires manual review.
+This is a conservative static check, not a complete semantic evaluator for Vite configuration. It does not resolve imported constants, environment-dependent branches, computed values, helper functions, or arbitrary plugin-generated config. It may report a matching `worker` object in a file that is not actually used by Vite; run it against Vite config files only.
 
-A finding is a review prompt, not an instruction to change the setting. Keep IIFE output if your supported environments or downstream integrations require it.
+A finding is a prompt for human review, not an automatic migration instruction. Check browser support policy and worker runtime requirements before changing the setting.
 
 ## Development
 
-Requires Node.js 20 or newer.
-
 ```sh
+npm ci
 npm test
 npm run check
 ```
 
 ## License
 
-MIT.
+MIT
