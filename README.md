@@ -1,5 +1,7 @@
 # vite-worker-migration-check
 
+[![CI](https://github.com/Sjehd/vite-worker-migration-check/actions/workflows/ci.yml/badge.svg)](https://github.com/Sjehd/vite-worker-migration-check/actions/workflows/ci.yml)
+
 A small CLI that parses Vite JavaScript and TypeScript config files and reports explicit `worker.format: 'iife'` selections.
 
 It is intended for teams reviewing a move to ES-module workers. It does **not** claim that IIFE output is deprecated or safe to remove: Vite supports both `es` and `iife`, and compatibility depends on the project's supported browsers and deployment environment.
