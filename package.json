@@ -1,0 +1,17 @@
+{
+  "name": "vite-worker-migration-check",
+  "version": "0.1.0",
+  "description": "Conservative static checks for legacy Vite worker.format settings.",
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "bin": { "vite-worker-migration-check": "./bin/cli.js" },
+  "exports": {
+    ".": "./src/analyze.js"
+  },
+  "scripts": {
+    "test": "node --test",
+    "check": "node --check src/analyze.js && node --check bin/cli.js"
+  },
+  "keywords": ["vite", "web-workers", "migration", "build-tools"],
+  "license": "MIT"
+}
