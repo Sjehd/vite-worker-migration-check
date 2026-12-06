@@ -66,6 +66,7 @@ function tokenize(source) {
 function matchingBrace(tokens, openIndex) {
   let depth = 0;
   for (let i = openIndex; i < tokens.length; i++) {
+    if (tokens[i].type !== "punctuator") continue;
     if (tokens[i].value === "{") depth++;
     if (tokens[i].value === "}") {
       depth--;
@@ -104,7 +105,7 @@ export function analyzeSource(source, file = "vite.config") {
   };
 
   for (let i = 0; i < tokens.length; i++) {
-    // worker: { format: 'iife' }
+    // worker: { format: 'iife' }; inspect only direct properties of this object.
     if (
       tokens[i].type === "identifier" &&
       tokens[i].value === "worker" &&
@@ -114,8 +115,19 @@ export function analyzeSource(source, file = "vite.config") {
       const close = matchingBrace(tokens, i + 2);
       if (close === -1) continue;
 
+      let nestedDepth = 0;
       for (let j = i + 3; j < close - 2; j++) {
+        if (tokens[j].type === "punctuator" && tokens[j].value === "{") {
+          nestedDepth++;
+          continue;
+        }
+        if (tokens[j].type === "punctuator" && tokens[j].value === "}") {
+          nestedDepth--;
+          continue;
+        }
+
         if (
+          nestedDepth === 0 &&
           tokens[j].type === "identifier" &&
           tokens[j].value === "format" &&
           tokens[j + 1]?.value === ":" &&

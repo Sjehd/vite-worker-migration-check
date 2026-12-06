@@ -33,6 +33,18 @@ test("ignores comments and string contents", () => {
   assert.deepEqual(analyzeSource(source), []);
 });
 
+test("ignores nested unrelated format properties inside worker options", () => {
+  const source = "export default { worker: { plugins: [{ format: 'iife' }], format: 'es' } }";
+  assert.deepEqual(analyzeSource(source), []);
+});
+
+test("handles braces inside string literals", () => {
+  const source = "export default { worker: { note: '}', format: 'iife' } }";
+  const findings = analyzeSource(source);
+  assert.equal(findings.length, 1);
+  assert.equal(findings[0].setting, "worker.format");
+});
+
 test("reports multiple literal worker settings once each", () => {
   const source = [
     "export default {",
