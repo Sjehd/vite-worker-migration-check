@@ -24,9 +24,13 @@ runs:
       env:
         CHECK_VERSION: ${{ inputs.version }}
       run: |
+        if [[ ! "$CHECK_VERSION" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+          echo "::error::version must be a vMAJOR.MINOR.PATCH tag"
+          exit 2
+        fi
         temp_dir="$(mktemp -d)"
         source_dir="$temp_dir/source"
-        git clone --depth 1 --single-branch --branch "$CHECK_VERSION" https://github.com/Sjehd/vite-worker-migration-check.git "$source_dir"
+        git clone --depth 1 --single-branch --branch "$CHECK_VERSION" -- https://github.com/Sjehd/vite-worker-migration-check.git "$source_dir"
         npm ci --prefix "$source_dir" --ignore-scripts --no-audit --no-fund
         echo "source_dir=$source_dir" >> "$GITHUB_OUTPUT"
     - name: Check Vite config

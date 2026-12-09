@@ -46,3 +46,14 @@ jobs:
       - name: Assert explicit IIFE produced a warning exit code
         if: steps.explicit-iife.outcome != 'failure'
         run: exit 1
+
+      - name: Reject malformed version input
+        id: invalid-version
+        continue-on-error: true
+        uses: ./
+        with:
+          version: --upload-pack=unexpected
+          config: fixtures/vite-es.config.js
+      - name: Assert malformed version is rejected
+        if: steps.invalid-version.outcome != 'failure'
+        run: exit 1

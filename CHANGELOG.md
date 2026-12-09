@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Validate composite-action version inputs as semantic version tags before cloning, and add a regression smoke test for malformed option-like values.
+
+## Unreleased
+
 - Restrict direct worker-format assignment heuristics to conventional Vite config variable names, preventing unrelated objects from suppressing implicit-default findings or creating false positives.
 - Add regression coverage for unrelated plugin configuration and standalone worker objects.
 
