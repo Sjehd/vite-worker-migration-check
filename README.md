@@ -8,7 +8,7 @@ It is intended for teams reviewing a move to ES-module workers. It does **not** 
 
 ## Project context
 
-This is an independent community utility, not an official Vite project and not endorsed by the Vite team. It was built alongside the upstream discussion about changing Vite's worker output default from IIFE to ES modules: [Vite PR #24331](https://github.com/vitejs/vite/pull/24331). The PR is separate from this tool; this repository does not imply that the proposed change has been accepted.
+This is an independent community utility, not an official Vite project and not endorsed by the Vite team. It was built alongside the upstream discussion about changing Vite's worker output default from IIFE to ES modules: [Vite PR #24331](https://github.com/vitejs/vite/pull/24331). The referenced PR was closed without merge after a maintainer noted that Vite 9 was not ready. This tool remains independent and does not assume that the proposed default change will land.
 
 The parser was also checked against 188 public Vite config files from Vite, Vitest, Vue, and SvelteKit. That one-time compatibility scan produced zero parser errors. It is a syntax-compatibility spot check, not proof of semantic correctness, adoption, or downstream dependence.
 
