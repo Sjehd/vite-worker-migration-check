@@ -37,3 +37,18 @@ jobs:
       - run: npm run check
       - run: npm pack --dry-run
       - run: npm audit --omit=dev --audit-level=high
+
+  package:
+    name: Verify npm package contents
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Create package manifest without publishing
+        run: npm pack --dry-run --json > npm-pack.json
+      - name: Verify required package files
+        run: |
+          node -e 'const fs = require("node:fs"); const pack = JSON.parse(fs.readFileSync("npm-pack.json", "utf8"))[0]; const files = new Set(pack.files.map((file) => file.path)); const required = ["package.json", "README.md", "LICENSE", "CHANGELOG.md", "SECURITY.md", "bin/cli.js", "src/analyze.js"]; const missing = required.filter((file) => !files.has(file)); if (missing.length) { console.error("Missing package files:", missing.join(", ")); process.exit(1); } console.log("Verified package contents:", pack.name, pack.version);'

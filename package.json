@@ -14,7 +14,8 @@
   },
   "scripts": {
     "test": "node --test",
-    "check": "node --check src/analyze.js && node --check bin/cli.js"
+    "check": "node --check src/analyze.js && node --check bin/cli.js",
+    "prepublishOnly": "npm test && npm run check"
   },
   "keywords": [
     "vite",
@@ -32,7 +33,8 @@
     "src/",
     "README.md",
     "CHANGELOG.md",
-    "LICENSE"
+    "LICENSE",
+    "SECURITY.md"
   ],
   "repository": {
     "type": "git",
