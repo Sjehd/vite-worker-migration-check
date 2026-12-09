@@ -107,11 +107,10 @@ function collectConfigObjects(expression, output, declarations = new Map(), reso
 function isWorkerFormatAssignment(node) {
   if (node.type !== "AssignmentExpression" || propertyName(node.left?.property) !== "format") return false;
   const object = node.left.object;
-  if (object?.type === "Identifier" && object.name === "worker") return true;
   if (object?.type !== "MemberExpression" || propertyName(object.property) !== "worker") return false;
   let root = object.object;
   while (root?.type === "MemberExpression") root = root.object;
-  return root?.type === "Identifier" && /config/i.test(root.name);
+  return root?.type === "Identifier" && /^(?:vite)?config$/i.test(root.name);
 }
 
 function getConfigExpressions(ast) {

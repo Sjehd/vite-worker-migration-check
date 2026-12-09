@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Restrict direct worker-format assignment heuristics to conventional Vite config variable names, preventing unrelated objects from suppressing implicit-default findings or creating false positives.
+- Add regression coverage for unrelated plugin configuration and standalone worker objects.
+
 ## 0.4.2
 
 - Clarify that npm 12's `allow-git=root` must be saved in the consuming project's `.npmrc` for repeatable `npm ci` installs.
